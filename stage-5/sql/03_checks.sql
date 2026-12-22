@@ -1,0 +1,6 @@
+BEGIN;
+DO $$ DECLARE p bigint;slot1 bigint;slot2 bigint;t1 bigint;c1 bigint;r1 bigint;s1 bigint;d date:='2026-09-10';BEGIN
+SELECT id INTO p FROM timetable LIMIT 1;SELECT id INTO slot1 FROM time_slot WHERE slot_no=1;SELECT id INTO slot2 FROM time_slot WHERE slot_no=2;SELECT id INTO t1 FROM teacher WHERE employee_no='T-001';SELECT id INTO c1 FROM school_class WHERE name='7А';SELECT id INTO r1 FROM classroom WHERE room_no='101';SELECT id INTO s1 FROM subject WHERE code='MATH';
+INSERT INTO lesson(timetable_id,lesson_date,slot_id,teacher_id,class_id,classroom_id,subject_id)VALUES(p,d,slot1,t1,c1,r1,s1);
+BEGIN INSERT INTO lesson(timetable_id,lesson_date,slot_id,teacher_id,class_id,classroom_id,subject_id)VALUES(p,d,slot1,t1,(SELECT id FROM school_class WHERE name='7Б'),(SELECT id FROM classroom WHERE room_no='102'),s1);RAISE EXCEPTION 'Конфликт учителя не отклонён';EXCEPTION WHEN SQLSTATE '23P01' THEN NULL;END;
+INSERT INTO lesson(timetable_id,lesson_date,slot_id,teacher_id,class_id,classroom_id,subject_id)VALUES(p,d,slot2,t1,(SELECT id FROM school_class WHERE name='7Б'),(SELECT id FROM classroom WHERE room_no='102'),s1);RAISE NOTICE 'Проверки конфликтов и соседних слотов пройдены';END$$;ROLLBACK;
